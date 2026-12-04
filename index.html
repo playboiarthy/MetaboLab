@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ee">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Calories">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Calories</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Accueil -->
+<main id="v-accueil" class="vue">
+  <header class="entete">
+    <div class="nav-jour">
+      <button class="rond fleche" id="b-avant" aria-label="Jour précédent">‹</button>
+      <div class="nav-texte">
+        <h1 id="a-titre">Aujourd'hui</h1>
+        <p id="a-date" class="sous"></p>
+      </div>
+      <button class="rond fleche" id="b-apres" aria-label="Jour suivant">›</button>
+    </div>
+    <button class="rond" id="b-profil" aria-label="Profil">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+    </button>
+  </header>
+  <div id="a-contenu"></div>
+  <div class="barre">
+    <button class="btn gros corail" id="b-coller">Coller</button>
+    <button class="btn second" id="b-main">À la main</button>
+  </div>
+</main>
+
+<!-- Coller à la main (si le presse-papiers est refusé) -->
+<section id="v-saisie" class="vue" hidden>
+  <header class="entete"><h1>Coller à la main</h1></header>
+  <p id="s-msg" class="sous"></p>
+  <ul id="s-erreurs" class="erreurs" hidden></ul>
+  <textarea id="s-texte" rows="8" placeholder="Appuie longuement ici puis « Coller »" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <div class="barre">
+    <button class="btn gros corail" id="s-analyser">Analyser</button>
+    <button class="btn second" data-retour>Annuler</button>
+  </div>
+</section>
+
+<!-- Aperçu avant enregistrement -->
+<section id="v-apercu" class="vue" hidden>
+  <header class="entete"><h1 id="p-titre">Aperçu</h1></header>
+  <ul id="p-erreurs" class="erreurs" hidden></ul>
+  <div id="p-liste"></div>
+  <div class="barre">
+    <button class="btn gros vert" id="p-enregistrer">Enregistrer</button>
+    <button class="btn second" data-retour>Annuler</button>
+  </div>
+</section>
+
+<!-- Profil -->
+<section id="v-profil" class="vue" hidden>
+  <header class="entete"><h1>Profil</h1></header>
+  <form id="f-profil" class="carte formulaire" novalidate>
+    <div class="champ"><span>Sexe</span>
+      <div class="segments" data-groupe="sexe">
+        <button type="button" data-v="F">Femme</button><button type="button" data-v="H">Homme</button>
+      </div>
+    </div>
+    <label class="champ"><span>Âge</span><input name="age" type="number" inputmode="numeric" min="10" max="110"></label>
+    <label class="champ"><span>Taille (cm)</span><input name="taille" type="number" inputmode="numeric" min="100" max="250"></label>
+    <label class="champ"><span>Niveau d'activité</span>
+      <select name="activite">
+        <option value="sedentaire">Sédentaire (bureau, peu de marche)</option>
+        <option value="leger">Légèrement actif (1-3 séances/sem.)</option>
+        <option value="modere">Modérément actif (3-5 séances/sem.)</option>
+        <option value="actif">Très actif (6-7 séances/sem.)</option>
+        <option value="tres_actif">Extrêmement actif (sport + métier physique)</option>
+      </select>
+    </label>
+    <div class="champ"><span>Objectif</span>
+      <div class="segments deux" data-groupe="objectif">
+        <button type="button" data-v="maintien">Maintien</button><button type="button" data-v="perte">Perte</button>
+        <button type="button" data-v="prise">Prise de masse</button><button type="button" data-v="performance">Performance</button>
+      </div>
+    </div>
+    <label class="champ" id="champ-ecart"><span>Écart par rapport à la dépense (kcal/jour)</span>
+      <input name="ecart" type="number" inputmode="numeric" step="50">
+      <small>Négatif pour perdre (ex. −400), positif pour prendre (ex. +300).</small>
+    </label>
+    <label class="champ discret"><span>Poids (kg)</span><input name="poids" type="number" inputmode="decimal" step="0.1" min="30" max="300"></label>
+  </form>
+  <section class="carte">
+    <h3>Mes données</h3>
+    <p class="sous">Tout est stocké uniquement dans ce téléphone. Fais une sauvegarde de temps en temps (dans Fichiers, iCloud Drive…).</p>
+    <p id="sv-info" class="sous"></p>
+    <div class="deux-col" style="margin-top:12px">
+      <button type="button" class="btn" id="b-sauver">Sauvegarder</button>
+      <button type="button" class="btn" id="b-restaurer">Restaurer</button>
+    </div>
+    <input type="file" id="f-restaurer" accept=".json,application/json" hidden>
+  </section>
+  <div class="barre">
+    <button class="btn gros vert" id="pr-enregistrer">Enregistrer</button>
+    <button class="btn second" data-retour>Annuler</button>
+  </div>
+</section>
+
+<!-- Dépense saisie à la main (secours) -->
+<section id="v-depense" class="vue" hidden>
+  <header class="entete"><div><h1>Dépense</h1><p id="d-date" class="sous"></p></div></header>
+  <div class="carte">
+    <p id="d-avert" class="avert"></p>
+    <div class="deux-col">
+      <label class="champ"><span>Au repos (kcal)</span><input id="d-repos" type="number" inputmode="numeric" min="0"></label>
+      <label class="champ"><span>Active (kcal)</span><input id="d-actives" type="number" inputmode="numeric" min="0"></label>
+    </div>
+    <p class="sous">À utiliser seulement si la ligne #GARMIN n'est pas disponible. Une ligne #GARMIN collée ensuite remplacera cette saisie.</p>
+    <button class="btn lien-rouge" id="d-effacer" hidden>Effacer la dépense de ce jour</button>
+  </div>
+  <div class="barre">
+    <button class="btn gros vert" id="d-enregistrer">Enregistrer</button>
+    <button class="btn second" data-retour>Annuler</button>
+  </div>
+</section>
+
+<!-- Actions sur un repas -->
+<div id="feuille" class="voile" hidden>
+  <div class="feuille">
+    <h3 id="f-titre"></h3>
+    <p id="f-detail" class="sous"></p>
+    <button class="btn" data-f="modifier">Modifier</button>
+    <button class="btn" data-f="dupliquer">Dupliquer vers aujourd'hui</button>
+    <button class="btn rouge" data-f="supprimer">Supprimer</button>
+    <button class="btn second" data-f="fermer">Fermer</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="storage.js"></script>
+<script src="calc.js"></script>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
