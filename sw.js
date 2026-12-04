@@ -2,14 +2,17 @@
 // Stratégie : on sert la copie en cache tout de suite, et on la met à jour en arrière-plan.
 // Une nouvelle version mise en ligne est donc visible au 2e lancement.
 // Si tu ajoutes ou renommes un fichier, augmente CACHE et complète FICHIERS.
-const CACHE = 'calories-v1';
+const CACHE = 'calories-v2';
 const FICHIERS = [
   './', 'index.html', 'style.css', 'storage.js', 'calc.js', 'parse.js', 'app.js',
-  'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  // Fichier par fichier : un fichier absent n'empêche pas l'installation
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.all(FICHIERS.map(f => c.add(f).catch(() => null))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
