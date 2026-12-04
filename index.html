@@ -3,74 +3,160 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f3ee">
+<meta name="theme-color" content="#F3F4EF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Calories">
+<meta name="apple-mobile-web-app-title" content="Metabolab">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Calories</title>
+<link rel="preload" href="SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="JetBrainsMono.woff2" as="font" type="font/woff2" crossorigin>
+<title>Metabolab</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- Accueil -->
+<!-- ===== TRACK ===== -->
 <main id="v-accueil" class="vue">
-  <header class="entete">
-    <div class="nav-jour">
-      <button class="rond fleche" id="b-avant" aria-label="Jour précédent">‹</button>
-      <div class="nav-texte">
-        <h1 id="a-titre">Aujourd'hui</h1>
-        <p id="a-date" class="sous"></p>
-      </div>
-      <button class="rond fleche" id="b-apres" aria-label="Jour suivant">›</button>
+  <header class="nav-jour">
+    <button class="rond" id="b-avant" aria-label="Jour précédent">‹</button>
+    <div class="nav-texte">
+      <p id="a-date" class="etiq"></p>
+      <h1 id="a-titre">Aujourd'hui</h1>
     </div>
-    <button class="rond" id="b-profil" aria-label="Profil">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-    </button>
+    <button class="rond" id="b-apres" aria-label="Jour suivant">›</button>
   </header>
-  <div id="a-contenu"></div>
-  <div class="barre">
-    <button class="btn gros corail" id="b-coller">Coller</button>
-    <button class="btn second" id="b-main">À la main</button>
-  </div>
+  <div id="a-contenu" style="display:contents"></div>
 </main>
 
-<!-- Coller à la main (si le presse-papiers est refusé) -->
-<section id="v-saisie" class="vue" hidden>
-  <header class="entete"><h1>Coller à la main</h1></header>
-  <p id="s-msg" class="sous"></p>
-  <ul id="s-erreurs" class="erreurs" hidden></ul>
-  <textarea id="s-texte" rows="8" placeholder="Appuie longuement ici puis « Coller »" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-  <div class="barre">
-    <button class="btn gros corail" id="s-analyser">Analyser</button>
-    <button class="btn second" data-retour>Annuler</button>
+<!-- ===== HISTORIQUE ===== -->
+<section id="v-histo" class="vue" hidden>
+  <header>
+    <p class="etiq">Dépense − apport · kcal/jour</p>
+    <h1>Historique</h1>
+  </header>
+  <div class="segments" id="h-periodes">
+    <button data-p="7J">7J</button><button data-p="1M">1M</button><button data-p="3M">3M</button><button data-p="6M">6M</button><button data-p="1A">1A</button>
   </div>
+  <div id="h-contenu" style="display:contents"></div>
 </section>
 
-<!-- Aperçu avant enregistrement -->
-<section id="v-apercu" class="vue" hidden>
-  <header class="entete"><h1 id="p-titre">Aperçu</h1></header>
-  <ul id="p-erreurs" class="erreurs" hidden></ul>
-  <div id="p-liste"></div>
-  <div class="barre">
-    <button class="btn gros vert" id="p-enregistrer">Enregistrer</button>
-    <button class="btn second" data-retour>Annuler</button>
+<!-- ===== AJOUTER ===== -->
+<section id="v-ajout" class="vue" hidden>
+  <header class="entete">
+    <div><p class="etiq" id="aj-date"></p><h1>Ajouter</h1></div>
+    <button class="x" data-retour aria-label="Fermer">×</button>
+  </header>
+  <div class="segments" id="aj-mode">
+    <button data-m="claude" class="actif">Recette · Claude</button><button data-m="nombre">Nombre rapide</button>
   </div>
-</section>
 
-<!-- Profil -->
-<section id="v-profil" class="vue" hidden>
-  <header class="entete"><h1>Profil</h1></header>
-  <form id="f-profil" class="carte formulaire" novalidate>
-    <div class="champ"><span>Sexe</span>
-      <div class="segments" data-groupe="sexe">
-        <button type="button" data-v="F">Femme</button><button type="button" data-v="H">Homme</button>
-      </div>
+  <div id="aj-claude" style="display:contents">
+    <p class="intro">Dicte ta recette au projet Claude « Repas », copie la ligne qu'il renvoie, puis touche le bouton. Marche aussi avec les lignes #GARMIN.</p>
+    <button class="btn gros acide" id="b-coller">Coller depuis Claude</button>
+    <button class="lien" id="b-main">Coller à la main</button>
+    <button class="lien" data-onglet="v-guide">Comment ça marche ?</button>
+  </div>
+
+  <div id="aj-nombre" style="display:contents" hidden>
+    <div class="affichage"><b id="n-valeur">0</b><span class="etiq">kcal</span></div>
+    <div class="segments" id="n-type">
+      <button data-v="petit-dejeuner">P-déj</button><button data-v="dejeuner">Déj</button><button data-v="diner">Dîn</button><button data-v="autre">Autre</button>
     </div>
-    <label class="champ"><span>Âge</span><input name="age" type="number" inputmode="numeric" min="10" max="110"></label>
-    <label class="champ"><span>Taille (cm)</span><input name="taille" type="number" inputmode="numeric" min="100" max="250"></label>
+    <div class="clavier" id="n-clavier">
+      <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button><button data-t="vider" aria-label="Effacer tout">C</button><button>0</button><button data-t="retour" aria-label="Effacer un chiffre">←</button>
+    </div>
+    <details>
+      <summary>Nom et macros (facultatif)</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;padding-top:6px">
+        <label class="champ"><span>Nom</span><input id="n-titre" type="text" placeholder="Ex. Sandwich jambon-beurre" autocomplete="off"></label>
+        <div class="trois-col">
+          <label class="champ"><span>Prot. g</span><input id="n-prot" type="number" inputmode="decimal"></label>
+          <label class="champ"><span>Gluc. g</span><input id="n-gluc" type="number" inputmode="decimal"></label>
+          <label class="champ"><span>Fib. g</span><input id="n-fib" type="number" inputmode="decimal"></label>
+        </div>
+      </div>
+    </details>
+    <button class="btn gros encre" id="n-enregistrer">Enregistrer</button>
+  </div>
+</section>
+
+<!-- ===== GUIDE ===== -->
+<section id="v-guide" class="vue" hidden>
+  <header>
+    <p class="etiq">Protocole · 4 étapes</p>
+    <h1>Guide Claude</h1>
+  </header>
+  <ol class="etapes">
+    <li><span class="num">01</span><div class="corps">
+      <b>Crée le projet « Repas » une seule fois</b>
+      <p class="sous">Dans l'appli Claude : Projets, Nouveau projet, puis colle ces instructions dans « Instructions du projet ».</p>
+      <button class="btn" id="g-copier" style="align-self:flex-start;min-height:46px;font-size:15px">Copier les instructions</button>
+      <details><summary>Voir les instructions</summary><pre class="instructions" id="g-instructions">Tu m&#x27;aides à saisir mes repas dans mon appli de suivi des calories. Je te dicte ce que j&#x27;ai cuisiné ou mangé, et tu me renvoies une ligne de texte que je colle dans l&#x27;appli. Réponds en français, très brièvement : je dois avoir fini en moins d&#x27;une minute.
+
+## Ce que je te donne
+- Une recette entière, avec des quantités plus ou moins précises (ex. « 2 tomates, 200 g de steak, 1 cuillère à soupe d&#x27;huile, 1 oignon, 5 grosses carottes »).
+- La part que j&#x27;en ai mangée en pourcentage (ex. « j&#x27;en ai mangé 40 % »). Si je ne précise pas, compte 100 %.
+- Parfois le repas (petit-déjeuner, déjeuner, dîner, autre) et le jour (« hier »). Si le repas n&#x27;est pas clair, mets `autre`. Si le jour n&#x27;est pas précisé, ne mets pas de date.
+
+## Ce que tu fais
+1. Convertis chaque ingrédient en grammes, avec des poids moyens courants (ex. tomate 120 g, oignon 100 g, grosse carotte 150 g, cuillère à soupe d&#x27;huile 10 g, cuillère à café 5 g).
+2. Prends les valeurs nutritionnelles de la table Ciqual de l&#x27;ANSES : celles du fichier Ciqual s&#x27;il est dans les connaissances du projet, sinon tes meilleures valeurs Ciqual. Choisis l&#x27;état le plus probable (cru ou cuit, égoutté…).
+3. Calcule, pour la quantité totale de chaque ingrédient : kcal, protéines, glucides, fibres (en g, une décimale).
+4. Pour une boisson alcoolisée, compte ses calories et mets `&quot;alcool&quot;:true`.
+5. Si j&#x27;ai donné mes propres valeurs pour un aliment (ex. « mon granola : 450 kcal pour 100 g »), utilise-les en priorité.
+
+## Format de ta réponse
+D&#x27;abord une ligne de résumé : total de la recette et part mangée en kcal, avec tes hypothèses de poids seulement si elles pèsent lourd.
+Ensuite, seule dans un bloc de code pour que je puisse la copier en un geste, une ligne unique au format exact :
+
+```
+#REPAS {&quot;v&quot;:1,&quot;date&quot;:&quot;AAAA-MM-JJ&quot;,&quot;repas&quot;:&quot;dejeuner&quot;,&quot;titre&quot;:&quot;Titre court&quot;,&quot;pct&quot;:40,&quot;items&quot;:[{&quot;nom&quot;:&quot;Tomate crue&quot;,&quot;qte&quot;:&quot;2 pièces (240 g)&quot;,&quot;kcal&quot;:43,&quot;prot&quot;:1.9,&quot;gluc&quot;:6.7,&quot;fib&quot;:2.9,&quot;alcool&quot;:false}]}
+```
+
+Règles du format :
+- JSON valide sur une seule ligne, sans retour à la ligne, précédé de `#REPAS `.
+- Les valeurs des `items` correspondent à la recette entière, pas à la part mangée : c&#x27;est l&#x27;appli qui applique `pct`.
+- `repas` vaut exactement `petit-dejeuner`, `dejeuner`, `diner` ou `autre`.
+- Enlève la clé `date` si je n&#x27;ai pas précisé le jour.
+- Plusieurs repas dans un même message : une ligne #REPAS par repas, dans le même bloc de code.
+
+Si je te corrige (« en fait 30 % », « c&#x27;était du steak haché 5 % »), renvoie directement la ligne corrigée. Ne pose une question que si un ingrédient est vraiment impossible à interpréter.</pre></details>
+    </div></li>
+    <li><span class="num">02</span><div class="corps">
+      <b>Dicte la recette et ta part</b>
+      <blockquote class="bulle">« Avec ma copine on a fait un curry : 300 g de riz cru, 500 g de blanc de poulet, une brique de lait de coco, 2 oignons, 1 cuillère à soupe d'huile. On a tout fini, j'en ai mangé <em>60 %</em>. »</blockquote>
+      <p class="sous">Claude additionne toute la recette. L'appli ne compte que ta part.</p>
+    </div></li>
+    <li><span class="num">03</span><div class="corps">
+      <b>Copie la ligne qu'il renvoie</b>
+      <p class="code">#REPAS {"titre":"Curry poulet riz","pct":60,…}</p>
+    </div></li>
+    <li><span class="num">04</span><div class="corps">
+      <b>Touche + puis « Coller depuis Claude »</b>
+      <p class="sous">Tu peux encore corriger ta part, le repas et la date avant d'enregistrer.</p>
+    </div></li>
+  </ol>
+  <div class="astuce">
+    <p class="etiq" style="font-weight:700">Précision · ce qui compte</p>
+    <p>Donne le poids de ce qui pèse lourd : riz et pâtes <b>crus</b>, viande, fromage, huile en cuillères. Le reste (légumes, épices) peut rester approximatif.</p>
+  </div>
+  <p class="sous">Pas le temps ? Touche + puis « Nombre rapide » et tape juste les kcal.</p>
+</section>
+
+<!-- ===== PROFIL ===== -->
+<section id="v-profil" class="vue" hidden>
+  <header><p class="etiq">Réglages</p><h1>Profil</h1></header>
+  <form id="f-profil" class="carte" novalidate>
+    <div class="champ"><span>Sexe</span>
+      <div class="segments" data-groupe="sexe"><button type="button" data-v="F">Femme</button><button type="button" data-v="H">Homme</button></div>
+    </div>
+    <div class="deux-col">
+      <label class="champ"><span>Âge</span><input name="age" type="number" inputmode="numeric" min="10" max="110"></label>
+      <label class="champ"><span>Taille cm</span><input name="taille" type="number" inputmode="numeric" min="100" max="250"></label>
+    </div>
     <label class="champ"><span>Niveau d'activité</span>
       <select name="activite">
         <option value="sedentaire">Sédentaire (bureau, peu de marche)</option>
@@ -86,63 +172,91 @@
         <button type="button" data-v="prise">Prise de masse</button><button type="button" data-v="performance">Performance</button>
       </div>
     </div>
-    <label class="champ" id="champ-ecart"><span>Écart par rapport à la dépense (kcal/jour)</span>
+    <label class="champ" id="champ-ecart"><span>Écart / dépense · kcal/jour</span>
       <input name="ecart" type="number" inputmode="numeric" step="50">
       <small>Négatif pour perdre (ex. −400), positif pour prendre (ex. +300).</small>
     </label>
-    <label class="champ discret"><span>Poids (kg)</span><input name="poids" type="number" inputmode="decimal" step="0.1" min="30" max="300"></label>
+    <label class="champ" style="opacity:.75"><span>Poids kg</span><input name="poids" type="number" inputmode="decimal" step="0.1" min="30" max="300"></label>
+    <button type="button" class="btn gros encre" id="pr-enregistrer">Enregistrer le profil</button>
   </form>
   <section class="carte">
-    <h3>Mes données</h3>
-    <p class="sous">Tout est stocké uniquement dans ce téléphone. Fais une sauvegarde de temps en temps (dans Fichiers, iCloud Drive…).</p>
-    <p id="sv-info" class="sous"></p>
-    <div class="deux-col" style="margin-top:12px">
-      <button type="button" class="btn" id="b-sauver">Sauvegarder</button>
+    <p class="etiq">Mes données</p>
+    <p class="sous">Tout est stocké uniquement dans ce téléphone. Sauvegarde = une copie de tout ton historique, à ranger dans Fichiers ou iCloud Drive.</p>
+    <p id="sv-info" style="font-weight:700"></p>
+    <div class="deux-col">
+      <button type="button" class="btn acide" id="b-sauver">Sauvegarder</button>
       <button type="button" class="btn" id="b-restaurer">Restaurer</button>
     </div>
     <input type="file" id="f-restaurer" accept=".json,application/json" hidden>
   </section>
+</section>
+
+<!-- ===== Sous-écrans ===== -->
+<section id="v-saisie" class="vue" hidden>
+  <header><p class="etiq">Secours</p><h1>Coller à la main</h1></header>
+  <p id="s-msg" class="sous"></p>
+  <ul id="s-erreurs" class="erreurs" hidden></ul>
+  <textarea id="s-texte" rows="8" placeholder="Appuie longuement ici puis « Coller »" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
   <div class="barre">
-    <button class="btn gros vert" id="pr-enregistrer">Enregistrer</button>
-    <button class="btn second" data-retour>Annuler</button>
+    <button class="btn gros acide" id="s-analyser">Analyser</button>
+    <button class="btn" data-retour>Annuler</button>
   </div>
 </section>
 
-<!-- Dépense saisie à la main (secours) -->
+<section id="v-apercu" class="vue" hidden>
+  <header><p class="etiq">Avant enregistrement</p><h1 id="p-titre">Aperçu</h1></header>
+  <ul id="p-erreurs" class="erreurs" hidden></ul>
+  <div id="p-liste" style="display:contents"></div>
+  <div class="barre">
+    <button class="btn gros encre" id="p-enregistrer">Enregistrer</button>
+    <button class="btn" data-retour>Annuler</button>
+  </div>
+</section>
+
 <section id="v-depense" class="vue" hidden>
-  <header class="entete"><div><h1>Dépense</h1><p id="d-date" class="sous"></p></div></header>
+  <header><p class="etiq" id="d-date"></p><h1>Dépense</h1></header>
   <div class="carte">
     <p id="d-avert" class="avert"></p>
     <div class="deux-col">
-      <label class="champ"><span>Au repos (kcal)</span><input id="d-repos" type="number" inputmode="numeric" min="0"></label>
-      <label class="champ"><span>Active (kcal)</span><input id="d-actives" type="number" inputmode="numeric" min="0"></label>
+      <label class="champ"><span>Au repos</span><input id="d-repos" type="number" inputmode="numeric" min="0"></label>
+      <label class="champ"><span>Active</span><input id="d-actives" type="number" inputmode="numeric" min="0"></label>
     </div>
-    <p class="sous">À utiliser seulement si la ligne #GARMIN n'est pas disponible. Une ligne #GARMIN collée ensuite remplacera cette saisie.</p>
-    <button class="btn lien-rouge" id="d-effacer" hidden>Effacer la dépense de ce jour</button>
+    <p class="sous">Seulement si la ligne #GARMIN n'est pas disponible. Une ligne #GARMIN collée ensuite remplacera cette saisie.</p>
+    <button class="btn danger" id="d-effacer" hidden>Effacer la dépense de ce jour</button>
   </div>
   <div class="barre">
-    <button class="btn gros vert" id="d-enregistrer">Enregistrer</button>
-    <button class="btn second" data-retour>Annuler</button>
+    <button class="btn gros encre" id="d-enregistrer">Enregistrer</button>
+    <button class="btn" data-retour>Annuler</button>
   </div>
 </section>
 
 <!-- Actions sur un repas -->
 <div id="feuille" class="voile" hidden>
   <div class="feuille">
-    <h3 id="f-titre"></h3>
-    <p id="f-detail" class="sous"></p>
+    <p class="etiq" id="f-detail"></p>
+    <h3 id="f-titre" style="margin-bottom:6px"></h3>
     <button class="btn" data-f="modifier">Modifier</button>
     <button class="btn" data-f="dupliquer">Dupliquer vers aujourd'hui</button>
-    <button class="btn rouge" data-f="supprimer">Supprimer</button>
-    <button class="btn second" data-f="fermer">Fermer</button>
+    <button class="btn danger" data-f="supprimer">Supprimer</button>
+    <button class="btn encre" data-f="fermer">Fermer</button>
   </div>
 </div>
 
-<div id="toast" class="toast" hidden></div>
+<!-- Menu -->
+<nav class="onglets" id="onglets" aria-label="Menu">
+  <button class="onglet actif" data-onglet="v-accueil">TRACK</button>
+  <button class="onglet" data-onglet="v-histo">HISTO</button>
+  <button class="onglet-plus" id="b-ajouter" aria-label="Ajouter un repas">+</button>
+  <button class="onglet" data-onglet="v-guide">GUIDE</button>
+  <button class="onglet" data-onglet="v-profil">PROFIL</button>
+</nav>
+
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script src="storage.js"></script>
 <script src="calc.js"></script>
 <script src="parse.js"></script>
+<script src="historique.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

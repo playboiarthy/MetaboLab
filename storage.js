@@ -1,6 +1,6 @@
 // Seul fichier qui touche à localStorage : pour changer de stockage, on ne modifie que lui.
 const Store = (() => {
-  const CLE = 'calories.v1';
+  const CLE = 'calories.v1'; // ancien nom de l'appli : ne pas renommer, sinon les données existantes seraient perdues
   const vide = () => ({ v: 1, profil: null, jours: {} });
   let data = null;
 
